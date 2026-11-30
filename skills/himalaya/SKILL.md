@@ -43,7 +43,7 @@ Drive the [himalaya](https://github.com/pimalaya/himalaya) CLI to read, search, 
 
 This severity is Yahoo-specific; Gmail, iCloud, Outlook and own-domain IMAP apply softer limits — keep them civilized but reserve the heavy pacing for Yahoo. Full detail and per-provider notes: [reference/provider-quirks.md](reference/provider-quirks.md).
 
-**himalaya opens one IMAP login per command** — fine interactively, dangerous in bulk. For anything massive against a rate-limited provider (several folders, many bodies, N moves), step out of himalaya and use **one raw IMAP session with `FETCH` by sequence range and no `SEARCH`**. Validated pattern: [reference/provider-quirks.md](reference/provider-quirks.md) §Bulk sweeps.
+**himalaya opens one IMAP login per command** — fine interactively, dangerous in bulk. For anything massive against a rate-limited provider, **use `himalaya repl` first** ([reference/repl.md](reference/repl.md)): one login for the whole session. Untested against Yahoo; if it is not enough (several folders, many bodies, N moves), step out of himalaya and use **one raw IMAP session with `FETCH` by sequence range and no `SEARCH`**. Validated pattern: [reference/provider-quirks.md](reference/provider-quirks.md) §Bulk sweeps.
 
 ## Quick reference
 
@@ -87,7 +87,7 @@ Rich mail, MML, inline images, tables: **[reference/composing-messages.md](refer
 ## New in v3 (all verified on 3.0.0)
 
 - `himalaya mcp` — MCP server over stdio. Default tools (read-only): `account_capability, mailbox_list, envelope_list, envelope_search, message_read, message_compose, message_reply, message_forward, attachment_list, attachment_download`. `--allow-write` adds mailbox/flag/message writes; `--allow-send` adds `message_send`. Arguments are kebab-case (`page-size`). Attachment cap `--max-attachment-size` (10 MiB).
-- `himalaya repl` — one command per line over a single connection (helps the one-login-per-command throttling below).
+- `himalaya repl -a ACC` — one command per line over a **single connection** (verified 8.9 s → 3.6 s for 5 commands; removes the per-command login behind the throttling below; not tested against Yahoo itself). Pass `--json` per line for one-value-per-line framing; `message send` takes a **file path**, not stdin; `-a`/`-c` lines are refused; exit code is always 0, so check each answer's `code`. Recipes: [reference/repl.md](reference/repl.md).
 - Stable error `code` in JSON failures (`json-schema himalaya-error` lists them), `--page-token`/`nextPage`, `total`, `account capability`, `message parse`, `json-schema <name>`.
 - Exit codes: 0 ok, 1 no answer (network/TLS/local), 2 bad command line, 3 server refusal or partial result (`errors[]`).
 
