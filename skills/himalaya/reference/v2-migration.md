@@ -82,30 +82,13 @@ Rules for anything that parses the config itself:
 - Never treat "account not recognised" as "account not present". Log it loudly
   and make it affect the exit status ([scripting.md](scripting.md) §2).
 
-## 2. ⚠️ v2 no longer assumes INBOX — declare the alias
+## 2. v2 inbox handling — alias optional, wrong names now error
 
-In v1, omitting the folder fell back to INBOX. In v2 the command **fails**:
+> **Corrected 2026-11-30** (tested on 2.2.1 and 3.0.0). Earlier versions of this section said the inbox alias is mandatory and that a wrong mailbox name returns an empty list. Neither reproduced.
 
-```
-Error: Mailbox is required: pass the mailbox name or alias, or set
-`mailbox.alias.inbox = "<id>"` in your configuration.
-```
-
-Fix — add to every account:
-
-```toml
-mailbox.alias.inbox = "Inbox"
-```
-
-**Mind the exact id.** Run `himalaya mailbox list -a <account>` and copy the id
-verbatim — on many IMAP servers it is `Inbox`, not `INBOX`.
-
-**Nasty trap:** passing a mailbox name that does not exist **is not an error —
-it returns an empty list.** `-m INBOX` against a server whose real id is `Inbox`
-exits 0 with zero envelopes, indistinguishable from a genuinely empty mailbox.
-Before concluding "there's no mail", verify the name against `mailbox list` or
-cross-check with a one-line `imaplib` session. This is a prime cause of silent
-failure in scripts — see [scripting.md](scripting.md).
+- Omitting `mailbox.alias.inbox` falls back to the inbox role and works on both versions. Setting it is still good practice — copy the id verbatim from `himalaya mailbox list -a <account>` (`Inbox` vs `INBOX` varies by server).
+- A mailbox name that does not exist **errors**: rc 1, `IMAP SELECT failed: NO … does not exist` (v3: code `mailbox-not-found`). Check the exit code, not just the empty output.
+- Still true: an empty list with rc 0 *is* a genuinely empty mailbox or a v2-style query run on v3 (v3 search syntax changed, see [v3-migration.md](v3-migration.md)); verify with `mailbox list`.
 
 ## 3. CLI flags
 

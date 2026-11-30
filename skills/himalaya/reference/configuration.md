@@ -9,16 +9,19 @@ Config file: `~/.config/himalaya/config.toml`.
 > existing 1.x config, read [v2-migration.md](v2-migration.md) for the full
 > v1 → v2 mapping.
 
-## Quickstart — interactive wizard
+## Quickstart — no wizard
+
+There is **no** `account configure` wizard on 2.2.1 or 3.0.0 (rc 2, unrecognized subcommand). Copy the sample and edit it:
 
 ```bash
-himalaya account configure
+mkdir -p ~/.config/himalaya
+cp "$(brew --prefix himalaya)/share/doc/himalaya/config.sample.toml" ~/.config/himalaya/config.toml  # v3; or use the patterns below
+himalaya account check -a <account>     # v3 exits 3 if a backend fails; v2 always exits 0
 ```
 
-The wizard walks you through one account and writes the file in the schema of
-whichever version you have installed. For everything beyond the most basic case
-(multi-account, OAuth2, mailbox aliases, custom auth), hand-edit the file with
-the patterns below.
+**v3 rejects unknown keys** (naming the line); 2.2.1 ignores them silently. v3 ignores `HIMALAYA_CONFIG`; use `-c <file>` (repeatable, deep-merged). Everything below loads on both versions (tested).
+
+**Sender identity:** keep `email` and `display-name` in each account. They are valid on 2.2.1 and 3.0.0 and make From automatic; without them every compose/reply needs `--from`.
 
 ## Minimal IMAP + SMTP (v2)
 
@@ -52,19 +55,15 @@ smtp.sasl.plain.password.command = "pass show email/personal-smtp"
 | SMTP 465, implicit TLS | `smtps://host:465` |
 | SMTP 587, STARTTLS | `smtp://host:587` **+ `smtp.starttls = true`** |
 
-## ⚠️ The inbox alias is mandatory in v2
+## The inbox alias (recommended, not mandatory)
 
-Omitting the mailbox no longer falls back to INBOX — the command fails with
-`Mailbox is required: … or set 'mailbox.alias.inbox = "<id>"'`. Add
-`mailbox.alias.inbox` to every account, using the id exactly as the server
-reports it:
+Tested on 2.2.1 and 3.0.0: omitting `mailbox.alias.inbox` falls back to the inbox role and works (one v3 run was slow, 14 s). Setting it explicitly is still good practice, using the id exactly as the server reports it:
 
 ```bash
 himalaya mailbox list -a <account>     # copy the id verbatim — often `Inbox`, not `INBOX`
 ```
 
-A wrong mailbox name does **not** error — it returns an empty list with exit 0.
-See [v2-migration.md](v2-migration.md) §2.
+A wrong mailbox name **errors** (rc 1: `IMAP SELECT failed: NO … does not exist`; v3 code `mailbox-not-found`). Older notes claiming an empty list were wrong.
 
 ## Password options
 
@@ -77,8 +76,7 @@ See [v2-migration.md](v2-migration.md) §2.
 The `command` form runs any shell command that prints the password to stdout,
 which covers every secret manager. **Never store the password in plaintext in
 the config** — it is readable by anything running as your user and easy to
-commit by accident. For system-keyring storage, run `himalaya account configure
-<account>` and let the wizard write the keyring section for your version.
+commit by accident. (There is no built-in keyring/wizard on 2.2.1+; use a `command` that reads your keychain.)
 
 ## Provider examples (v2 schema)
 
@@ -192,9 +190,7 @@ The mailbox ids on self-hosted servers vary — always confirm with
 ### OAuth2 and Notmuch — verify against your version
 
 The OAuth2 and Notmuch backends were **not re-verified against the 2.x schema**;
-the shapes below are the 1.x form and are kept for reference. On 2.x, run
-`himalaya account configure <account>` and let the wizard emit the correct
-section, then hand-edit from there.
+the shapes below are the 1.x form and are kept for reference and **v3 refuses the v1 `backend` table**. For OAuth on 2.x/3.x, route a token from `pimalaya/ortie` through `sasl.oauthbearer|xoauth2`; Notmuch and Sendmail backends are gone.
 
 ```toml
 # 1.x form — verify before reusing on 2.x
@@ -266,6 +262,8 @@ mailbox.alias.sent = "Sent"
 mailbox.alias.drafts = "Drafts"
 mailbox.alias.trash = "Trash"
 ```
+
+**Gmail / Workspace:** system folders live under `[Gmail]/…` and the names are locale-dependent. In a UK/AU/KE-locale account the bin is `[Gmail]/Bin`, not `[Gmail]/Trash`; a wrong `mailbox.alias.trash` makes `message delete` fail (rc 1) and blocks purging. Always copy the ids from `himalaya mailbox list -a <acct>`: `sent = "[Gmail]/Sent Mail"`, `drafts = "[Gmail]/Drafts"`, `trash = "[Gmail]/Bin"` (or `Trash`).
 
 ## Signature
 

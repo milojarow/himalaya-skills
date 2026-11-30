@@ -122,10 +122,4 @@ sudo install target/release/himalaya /usr/local/bin/himalaya
 
 ## After installing
 
-Run the interactive wizard once to create an account:
-
-```bash
-himalaya account configure
-```
-
-…or hand-write a `~/.config/himalaya/config.toml` — see [configuration.md](configuration.md) for layouts per provider.
+There is no wizard on 2.2.1 or 3.0.0. Copy `config.sample.toml` (shipped in the release archive and Homebrew's `share/doc/himalaya/`) or hand-write a `~/.config/himalaya/config.toml` — see [configuration.md](configuration.md) for layouts per provider.
