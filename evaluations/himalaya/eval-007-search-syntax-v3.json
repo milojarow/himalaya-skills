@@ -1,0 +1,20 @@
+{
+  "id": "himalaya-007",
+  "skills": [
+    "himalaya"
+  ],
+  "query": "Find unread mail from alice about the quarterly report from the last 2 days, newest first (himalaya 3.x).",
+  "expected_behavior": [
+    "check himalaya --version before assuming syntax",
+    "use the v3 search syntax: envelope search from:alice subject:report is:unread date:2d --sort newest-first",
+    "do NOT use the v2 syntax ('from alice and subject report'), which silently returns 0 results with exit 0 on v3",
+    "re-check an empty result against a plain envelope list before concluding there is no mail"
+  ],
+  "expected_content": [
+    "from:alice",
+    "is:unread",
+    "--sort newest-first"
+  ],
+  "priority": "high",
+  "notes": "v2 query syntax on v3 returns an empty list, exit 0: an empty answer is a trap, not a result."
+}

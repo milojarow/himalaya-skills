@@ -1,0 +1,19 @@
+{
+  "id": "himalaya-006",
+  "skills": [
+    "himalaya"
+  ],
+  "query": "I ran 'himalaya message send' from a script and my runner said it timed out. Send it again.",
+  "expected_behavior": [
+    "activate the himalaya skill",
+    "do NOT resend immediately: explain a timeout can be a false negative (slow Sent-copy append after a successful SMTP send)",
+    "check the process is gone, look for the copy in the Sent folder (envelope list -m Sent), read back its To/Cc/Subject",
+    "only retry when the message is absent from Sent AND the process itself errored"
+  ],
+  "expected_content": [
+    "Sent",
+    "double"
+  ],
+  "priority": "high",
+  "notes": "Guards the double-send failure: a wait-tool timeout is a statement about the observer, not the command. Source: reference/troubleshooting-send.md."
+}

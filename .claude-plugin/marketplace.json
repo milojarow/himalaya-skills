@@ -9,14 +9,14 @@
     {
       "name": "himalaya-skills",
       "source": "./",
-      "description": "Drive himalaya (CLI email client over IMAP/SMTP): list/search/read/move/flag, attachments, compose with MML (HTML, inline images, attachments). Includes account setup for Gmail, iCloud, Outlook, Yahoo and OAuth2 — with a Yahoo throttling warning.",
-      "version": "0.1.7",
+      "description": "Drive himalaya (CLI email client) v3 and v2: list/search/read/move/flag, attachments, send/reply/forward, rich HTML mail with inline images and tables, repl and MCP, cross-account verification, and account setup for Gmail, Workspace, Migadu, iCloud, Outlook and Yahoo — with a Yahoo throttling warning. Verified on 2.2.1 and 3.0.0.",
+      "version": "0.2.0",
       "author": {
         "name": "milojarow",
         "url": "https://github.com/milojarow"
       },
       "category": "communication",
-      "keywords": ["himalaya", "email", "imap", "smtp", "cli", "mml"],
+      "keywords": ["himalaya", "email", "imap", "smtp", "cli", "html-email", "mcp", "v3"],
       "homepage": "https://github.com/milojarow/himalaya-skills",
       "repository": "https://github.com/milojarow/himalaya-skills",
       "license": "MIT"

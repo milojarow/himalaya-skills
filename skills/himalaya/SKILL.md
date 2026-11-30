@@ -82,7 +82,7 @@ This severity is Yahoo-specific; Gmail, iCloud, Outlook and own-domain IMAP appl
 - **Gmail trash alias:** the real folder may be `[Gmail]/Bin` (UK/AU/KE locales) — `mailbox.alias.trash` must match `mailbox list`, or `message delete` fails rc 1.
 - `imap expunge` / `message delete` timing: attachment ops on large messages took 27–40 s; allow 60 s+ timeouts.
 
-Rich mail, MML, inline images, tables: **[reference/composing-messages.md](reference/composing-messages.md)** (verified recipes). Per-backend groups (`imap`, `jmap`, `gmail`, `msgraph`, `maildir`, `smtp`, `sieve`) hold protocol-specific verbs.
+Rich mail, **HTML replies with a real quoted original** (`scripts/build_reply.py`), MML, inline images, tables: **[reference/composing-messages.md](reference/composing-messages.md)** (verified recipes). Per-backend groups (`imap`, `jmap`, `gmail`, `msgraph`, `maildir`, `smtp`, `sieve`) hold protocol-specific verbs.
 
 ## New in v3 (all verified on 3.0.0)
 
@@ -93,7 +93,7 @@ Rich mail, MML, inline images, tables: **[reference/composing-messages.md](refer
 
 ## Scripting himalaya
 
-**himalaya prints failures to stdout** (`Error: … Suggestions:`) on both versions with stderr empty, so a wrapper that slices `stdout` without checking the exit code forwards error text as if it were mail. Read `returncode` first; prefer `--json` and the v3 `code`. `mml compile` **exits 0 on parse errors** and prints them to stdout — check the output starts with `MIME-Version` before piping to `message send`. Full rules: [reference/scripting.md](reference/scripting.md).
+**himalaya prints failures to stdout** (`Error: … Suggestions:`) on both versions with stderr empty, so a wrapper that slices `stdout` without checking the exit code forwards error text as if it were mail. Read `returncode` first; prefer `--json` and the v3 `code`. `mml compile` **exits 0 on parse errors** and prints them to stdout — check the output starts with `MIME-Version` before piping to `message send`. Full rules and bulk-read patterns: [reference/scripting.md](reference/scripting.md). **After any send that "timed out" or "failed", verify before retrying** (a slow Sent-copy append can outlast your timeout and a retry double-sends to a real recipient): [reference/troubleshooting-send.md](reference/troubleshooting-send.md), which also covers raw-send attachment traps and SMTP port/IPv6 faults.
 
 ## Configuration (one-line)
 
@@ -111,5 +111,7 @@ No wizard. Hand-write `~/.config/himalaya/config.toml` per [reference/configurat
 - **Parsing 2.x JSON as a bare array / reusing 2.x key names on v3** — lists wrap (`{"envelopes":[...]}`), v3 keys are camelCase.
 - **Comparing Message-IDs unnormalised** — list gives them without `<>`, the raw header with.
 - **Assuming a missing delivery is lost** — check the recipient's Spam; 3/6 hand-built Migadu→Workspace mails landed there despite SPF/DKIM/DMARC pass.
+- **Retrying a send after a timeout** — check Sent and the recipient first ([troubleshooting-send.md](reference/troubleshooting-send.md)).
+- **Raw `message send` for attachments** — it sends exactly the bytes given; use `compose --attach` or the builder.
 - **Hammering Yahoo** — see throttling section.
 

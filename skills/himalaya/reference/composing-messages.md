@@ -59,6 +59,24 @@ himalaya message send -a ACC < out.eml
 
 **Verify before trusting it:** (a) `himalaya message read ID --raw -a RECEIVER` (v3: JSON `data` is base64) and check the nesting, `Content-ID`s and that the cid refs match; (b) compare `sha256` of the downloaded images (`attachment download`) with the sources; (c) render: replace `cid:` with the extracted files and screenshot (agent-browser/playwright) — a headless render is not a real mail client, so also eyeball it once in Gmail web.
 
+## HTML reply with a real quoted original (verified on 3.0.0)
+
+`message reply` is text/plain only: Gmail/Outlook show no blockquote styling, tables don't align. Keep himalaya's own preview (threading headers stay correct, never hand-build them) and rebuild the body: `multipart/mixed > alternative(text/plain, text/html with nested <blockquote> per quote depth) + attachments`.
+
+```bash
+S=${CLAUDE_SKILL_DIR:-~/.claude/plugins/marketplaces/himalaya-skills/skills/himalaya}/scripts
+echo "short plain note" > body.txt
+himalaya message reply 42 -a ACC --from "Bob <bob@example.com>" --body-file body.txt > preview.txt   # dry run, nothing sent
+python3 -I $S/build_reply.py --preview preview.txt --body-html mine.html --attach report.pdf \
+  --expect-to alice@example.com --out reply.eml    # or --body-text mine.txt; runs the asserts
+himalaya message send -a ACC reply.eml
+```
+
+- Without `email` in the account config the preview has no `From`: pass `--from` to `reply` (or to the script).
+- The script keeps From/To/Cc/Subject/Message-ID/In-Reply-To/References from the preview, sets a fresh `Date`, and asserts: To/Cc equal `--expect-to`/`--expect-cc`, no Bcc, In-Reply-To in References, structure, attachment sha256 equals the file, balanced `<blockquote>`, no `&gt;` quote markers or double-escaped entities in the visible text, quoted words unchanged.
+- Checked after delivery (reply read back with `message read ID --raw --json`, v3 JSON `data` is base64): tree matched, headers matched the seed's Message-ID, attachment sha256 identical, 3-level quote rendered as 3 nested blockquotes with a numbered list as `<ol>`, headless-Chrome light-scheme render looked right.
+- Limits: top-posting preview only; hard-wrapped quote lines are unwrapped heuristically (list markers `1.` `-` `*` start items, lines ending `wrote:` stay alone); **untested:** `-P bottom`, `-Q` headline, `-A` reply-all, a multipart preview (reply `--attach`: pass attachments to the script instead), Outlook/Apple Mail rendering, Gmail web thread grouping (headers only).
+
 ## MML (for simple cases)
 
 ```bash

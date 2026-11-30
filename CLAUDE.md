@@ -20,7 +20,8 @@ himalaya-skills/
 └── skills/
     └── himalaya/
         ├── SKILL.md          # Entry point (lean) — includes the Yahoo throttling warning
-        └── reference/        # installation.md, configuration.md, composing-messages.md
+        ├── reference/        # configuration, composing-messages, scripting, troubleshooting-send, repl, v3-migration, v2-migration, provider-quirks, verified-recipes, installation
+        └── scripts/          # build_email.py, build_reply.py, template-report.html
 ```
 
 ## The skill
@@ -29,7 +30,9 @@ himalaya-skills/
 Drive the himalaya CLI for email. `SKILL.md` is the lean entry point with a prominent Yahoo throttling warning, a quick-reference table, and cross-links to:
 - `reference/installation.md` — how to get himalaya on a fresh box (cargo, brew, pacman, prebuilt).
 - `reference/configuration.md` — `config.toml` layout for Gmail, iCloud, Outlook, Yahoo, generic IMAP, OAuth2, notmuch.
-- `reference/composing-messages.md` — write/reply/forward + the full MML reference for HTML / attachments / inline images.
+- `reference/composing-messages.md` — compose/reply/forward recipes, rich HTML (python builder), MML limits, cross-account delivery.
+- `reference/scripting.md` / `reference/troubleshooting-send.md` — unattended wrappers, bulk reads, never-retry-blind sends, SMTP faults.
+- `reference/repl.md`, `v3-migration.md`, `v2-migration.md`, `provider-quirks.md`, `verified-recipes.md`.
 
 ## Skill Activation
 
@@ -37,4 +40,4 @@ Activates when reading, searching, organizing or composing email from the termin
 
 ## Updating this skill
 
-After any session that discovers a new wall, gotcha or provider quirk. Keep entries **generic** — placeholder addresses, hostnames and paths only; never real accounts, hosts or credentials. The git log of this repo is the diary.
+After any session that discovers a new wall, gotcha or provider quirk. State the version a claim was verified on (2.2.1 / 3.0.0) or mark it untested. Keep entries **generic** — placeholder addresses, hostnames and paths only; never real accounts, hosts or credentials. The git log of this repo is the diary.
