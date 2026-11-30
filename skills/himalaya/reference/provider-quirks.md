@@ -86,8 +86,11 @@ Keys to the pattern:
 
 ## `imap expunge` is folder-wide — it takes other people's deletions with it
 
-On 2.x, deleting is two steps: `flag add --flag deleted <ids>` then
-`imap expunge <mailbox>`. The second step **permanently removes every message in
+On 2.x/3.x the portable raw route is two steps: flag `\Deleted` then
+`imap expunge <mailbox>` (on 2.2.1 `flag add --flag deleted` is **rejected** — use
+`imap store <uid> -f '\Deleted'`, id before `-f` because `-f` is greedy; or just use
+`message delete`, which exists on both versions and is trash-first and uid-scoped —
+it needs a correct `mailbox.alias.trash`, see configuration.md). The second step **permanently removes every message in
 that mailbox carrying `\Deleted`** — not only the ids you just flagged.
 
 himalaya does not expose `UID EXPUNGE` (RFC 4315), which is the command that

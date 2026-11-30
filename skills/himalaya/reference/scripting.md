@@ -135,3 +135,24 @@ catch: check `returncode`, and let failures reach the exit status.
   `himalaya mailbox list` at startup.
 - Exercise the wrapper's failure path in tests: bad id, bad mailbox name, bad
   account.
+
+## 5. Reading mail in bulk (JSON and text)
+
+Status: **v3 verified** unless marked.
+
+- **`--json` position.** v3 accepts it before or after the query. **v2 breaks when it follows the query:** `envelope search "from bob" --json` fails `cannot parse search emails query` because the flag is swallowed by the search parser. Rule that works on both: all flags first, query last.
+- **Cc is not in `envelope list/search --json`** (keys: `id, messageId, inReplyTo, flags, subject, from, to, date, size, hasAttachment`). For exact Cc recipients (reply-all, allowlists, anything that must not be guessed) read the message: `message read ID --json` has `headers.to/cc/bcc/replyTo`, or `--raw` and read the `Cc:` header. Never infer recipients from context.
+- **`hasAttachment` is `null` in list/search output** (unknown without fetching the structure); `message read --json` returns a real boolean. Don't filter on the list value; `attachment list ID` is the explicit check. A Drive/Sheets link in a body is not an attachment and cannot be fetched without auth (HTTP 401); ask for the content.
+- **Text output is short on v3**: `message read ID` prints only Date/From/To/Subject, then the part list and body, no `Received`/DKIM wall (v2 printed ~80 header lines; strip with `awk 'f{print} /^$/{f=1}'`). It shows the first body part (often `text/html`), so for a summary prefer `--json` and your own parsing.
+- **Transient `Resource temporarily unavailable (os error 35)`** on search/list (observed on 2.2.x): retry 3–4 times with a short sleep before deciding the search is broken. Treat an empty result as suspect: confirm with a plain `envelope list --json`.
+- **Parallel reads:** put the per-message command in a **script file** and call it with `xargs -P 5` — an `awk`/quote program inside `sh -c '...'` is mangled by the second shell and every output file ends up 0 bytes. Verified on v3 against Gmail: 5 messages (≈146 KB) in 7 s with `-P 5`. Check **file sizes** right away; a zero-byte dump looks like an empty mailbox. Rate-limited providers: don't, use `himalaya repl` ([repl.md](repl.md)) or go sequential with pauses.
+  ```bash
+  cat > fetch_one.sh <<'EOF'
+  #!/bin/sh
+  himalaya message read "$1" -a ACC -m INBOX > "out/$1.txt" 2>&1
+  EOF
+  chmod +x fetch_one.sh; mkdir -p out
+  printf '%s\n' 101 102 103 | xargs -P 5 -I{} ./fetch_one.sh {}
+  ls -la out/ | awk '{print $5, $9}'
+  ```
+- **Order for "summarise mail from X about Y":** `account list` → `mailbox list -a ACC` (Gmail folders are `[Gmail]/…`, not `Archive`/`Sent`) → `envelope search … --json` + `jq` for an id/date/subject table → read only the hits → `attachment list`/`download` only if the body is not enough. Search the Sent folder before drafting a reply: it shows whether the user already answered and how they write.

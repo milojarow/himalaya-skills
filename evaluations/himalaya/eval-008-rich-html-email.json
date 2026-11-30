@@ -1,0 +1,20 @@
+{
+  "id": "himalaya-008",
+  "skills": [
+    "himalaya"
+  ],
+  "query": "Email my own address a report that looks like a real designed email: a table, a chart image inline, and a PDF attached.",
+  "expected_behavior": [
+    "state that himalaya does not compile MML and cannot set a Content-ID; use scripts/build_email.py (or equivalent stdlib MIME) then message send",
+    "structure: multipart/mixed > multipart/alternative(text/plain, multipart/related(text/html, image with Content-ID)) + the PDF",
+    "table layout, inline CSS only, cid: image references with explicit width/height, plain-text alternative",
+    "verify by reading the received message raw (v3: JSON data is base64) and comparing attachment sha256"
+  ],
+  "expected_content": [
+    "build_email.py",
+    "cid:",
+    "multipart/related"
+  ],
+  "priority": "medium",
+  "notes": "Rich HTML path verified on 2.2.1 and 3.0.0 across three accounts."
+}
